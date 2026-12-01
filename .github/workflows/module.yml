@@ -33,6 +33,20 @@ jobs:
           node --check ui/module.js
           python3 -c 'import json,pathlib; [json.loads(p.read_text()) for p in pathlib.Path(".").rglob("*.json")]'
           git diff --check
+      - name: Browser regressions against the pinned NS8 host stylesheet
+        env:
+          NODE_PATH: ${{ runner.temp }}/no-s81c-ui/node_modules
+          NS8_CORE_CSS: ${{ runner.temp }}/no-s81c-core.css
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/no-s81c-ui" --no-save --ignore-scripts --package-lock=false playwright@1.64.1
+          node "$RUNNER_TEMP/no-s81c-ui/node_modules/playwright/cli.js" install --with-deps chromium
+          CORE='ghcr.io/nethserver/core@sha256:97b4639a73fca9e3c16bcf109baf7db5fa8bce7e1a8d10ebd6e1343591ab6c67'
+          podman pull "$CORE"
+          CID="$(podman create "$CORE")"
+          trap 'podman rm -f "$CID" >/dev/null' EXIT
+          podman cp "$CID:/var/lib/nethserver/cluster/ui/css/core.css" "$NS8_CORE_CSS"
+          node tests/ui-browser.cjs
       - name: Build exact scratch module and verify exported payload
         run: |
           podman build --no-cache --build-arg REVISION="$GITHUB_SHA" -t ghcr.io/platypuschan/no-s81c:tested .
@@ -77,7 +91,7 @@ jobs:
           podman load -i no-s81c.oci.tar
           python3 scripts/verify-package.py ghcr.io/platypuschan/no-s81c:tested
           VERSION="$(tr -d '\n' < VERSION)"
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-rc\.[1-9][0-9]*$ ]] || { echo 'This initial publisher only publishes explicit RC versions' >&2; exit 1; }
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[1-9][0-9]*)?$ ]] || { echo 'VERSION must be X.Y.Z or X.Y.Z-rc.N' >&2; exit 1; }
           printf '%s' "$GH_TOKEN" | podman login ghcr.io -u "$REGISTRY_USER" --password-stdin
           IMAGE=ghcr.io/platypuschan/no-s81c
           podman push --digestfile tested.digest "$IMAGE:tested" "docker://$IMAGE:sha-$GITHUB_SHA"
@@ -91,15 +105,16 @@ jobs:
           [[ "sha256:$ACTUAL" == "$DIGEST" ]]
           [[ "$(skopeo inspect --format '{{ index .Labels "org.opencontainers.image.revision" }}' "docker://$IMAGE:$VERSION")" == "$GITHUB_SHA" ]]
           printf 'Published `%s:%s` at `%s` from `%s`.\n' "$IMAGE" "$VERSION" "$DIGEST" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-      - name: Create the matching prerelease
+      - name: Create the matching release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           VERSION="$(tr -d '\n' < VERSION)"
+          if [[ "$VERSION" == *-rc.* ]]; then KIND=(--prerelease --latest=false); WANT=true; else KIND=(--latest); WANT=false; fi
           if ! gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false --title "$VERSION" --notes-file docs/release-notes.md
+            gh release create "$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" "${KIND[@]}" --title "$VERSION" --notes-file docs/release-notes.md
           fi
           TAG_SHA="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$VERSION" --jq '.object.sha')"
           [[ "$TAG_SHA" == "$GITHUB_SHA" ]]
-          [[ "$(gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq '.isPrerelease')" == true ]]
+          [[ "$(gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq '.isPrerelease')" == "$WANT" ]]
