@@ -2,10 +2,10 @@
   "name": "No s81c (local fonts)",
   "description": {
     "en": "Host-local IBM Plex fonts for NS8 Cluster Admin",
-    "de": "Lokale IBM-Plex-Schriftarten f\u00fcr NS8 Cluster Admin"
+    "de": "Lokale IBM-Plex-Schriftarten für NS8 Cluster Admin"
   },
   "categories": [
-    "system"
+    "system_administration"
   ],
   "authors": [
     {
