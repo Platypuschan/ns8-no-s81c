@@ -1,4 +1,10 @@
-# 0.1.0-rc.2
+# 0.1.0
+
+First stable release. It removes the dependency of the NS8 WebGUI on the fonts hosted at s81c.com and serves them locally: the IBM Plex font URLs in the Cluster Admin CSS and JavaScript are rewritten to font files stored on the host. The module has no app container and no port; the substitutions are owned by the module and reversible. The WebGUI module options enable or disable the localization, show the actual status and run immediate checks. Functionally identical to `0.1.0-rc.2`; only the display name and description changed.
+
+It does not remove every external NS8 request. Backup/restore was not tested. Needs Core 3.25.1 or later and may need adapting to future WebUI layouts.
+
+# 0.1.0-rc.2 (previous testing release)
 
 This testing release replaces the command-instruction page with real **Cluster Admin module options**:
 

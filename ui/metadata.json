@@ -1,8 +1,8 @@
 {
-  "name": "No s81c (local fonts)",
+  "name": "No s81c",
   "description": {
-    "en": "Host-local IBM Plex fonts for NS8 Cluster Admin",
-    "de": "Lokale IBM-Plex-Schriftarten für NS8 Cluster Admin"
+    "en": "Removes the dependency of the NS8 WebGUI on the fonts hosted at s81c.com and serves them locally.",
+    "de": "Entfernt die Abhängigkeit der NS8-WebGUI von den Schriftarten von s81c.com und hostet diese lokal."
   },
   "categories": [
     "system_administration"

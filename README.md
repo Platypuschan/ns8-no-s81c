@@ -28,7 +28,7 @@ This is a **Core UI patch**, not an official Core configuration switch. A future
 
 For an **already installed instance**, use the update offered by Software Center; do not install another copy. This module permits at most one instance per node and needs Core 3.25.1 or later.
 
-For a fresh installation, enable the [Platypuschan NS8 catalog](https://platypuschan.github.io/ns8-modules/ns8/updates/) and install **No s81c (local fonts)** on the intended node. RC builds are explicitly marked as testing versions. The patch engine also refuses a publication directory owned by another instance.
+For a fresh installation, enable the [Platypuschan NS8 catalog](https://platypuschan.github.io/ns8-modules/ns8/updates/) and install **No s81c** on the intended node. The patch engine also refuses a publication directory owned by another instance.
 
 Normal removal through Cluster Admin invokes the native destructor and reverses owned substitutions. Do **not** force-remove a failed destructor or manually delete the state: its ownership journal is needed for safe cleanup. Investigate the reported error first. No host reboot is necessary.
 
@@ -42,13 +42,13 @@ The host needs trusted HTTPS access to `https://1.www.s81c.com/` when a referenc
 python3 -W error::ResourceWarning -m unittest discover -s tests -v
 NS8_CORE_CSS=/path/to/verified/core.css node tests/ui-browser.cjs
 podman build --no-cache --build-arg REVISION="$(git rev-parse HEAD)" \
-  -t localhost/ns8/no-s81c:0.1.0-rc.2 .
-python3 scripts/verify-package.py localhost/ns8/no-s81c:0.1.0-rc.2
+  -t localhost/ns8/no-s81c:0.1.0 .
+python3 scripts/verify-package.py localhost/ns8/no-s81c:0.1.0
 ```
 
 Browser tests need Playwright 1.64.1 and Chromium. CI extracts the host stylesheet from a digest-pinned official Core image and gates package publication on the browser suite. API/event-bus fixtures are explicitly distinguished from real backend acceptance in [the acceptance record](docs/acceptance.md).
 
-Manual publication reuses the exact tested OCI archive without rebuilding. Published version tags are not overwritten. The [release notes](docs/release-notes.md) describe the current testing release.
+Manual publication reuses the exact tested OCI archive without rebuilding. Published version tags are not overwritten. The [release notes](docs/release-notes.md) describe the current release.
 
 ## License
 
