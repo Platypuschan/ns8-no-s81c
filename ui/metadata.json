@@ -1,8 +1,8 @@
 {
   "name": "No s81c",
   "description": {
-    "en": "Removes the dependency of the NS8 WebGUI on the fonts hosted at s81c.com and serves them locally.",
-    "de": "Entfernt die Abhängigkeit der NS8-WebGUI von den Schriftarten von s81c.com und hostet diese lokal."
+    "en": "Serves the fonts of the NS8 web interface from your own server instead of s81c.com (IBM Plex). No container or port, keeps itself current after Core updates, switchable and fully reversible.",
+    "de": "Lädt die Schriften der NS8-Weboberfläche von deinem eigenen Server statt von s81c.com (IBM Plex). Ohne Container und Port, hält sich nach Core-Updates selbst aktuell, schaltbar und vollständig umkehrbar."
   },
   "categories": [
     "system_administration"

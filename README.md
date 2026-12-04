@@ -42,8 +42,8 @@ The host needs trusted HTTPS access to `https://1.www.s81c.com/` when a referenc
 python3 -W error::ResourceWarning -m unittest discover -s tests -v
 NS8_CORE_CSS=/path/to/verified/core.css node tests/ui-browser.cjs
 podman build --no-cache --build-arg REVISION="$(git rev-parse HEAD)" \
-  -t localhost/ns8/no-s81c:0.1.0 .
-python3 scripts/verify-package.py localhost/ns8/no-s81c:0.1.0
+  -t localhost/ns8/no-s81c:0.1.1 .
+python3 scripts/verify-package.py localhost/ns8/no-s81c:0.1.1
 ```
 
 Browser tests need Playwright 1.64.1 and Chromium. CI extracts the host stylesheet from a digest-pinned official Core image and gates package publication on the browser suite. API/event-bus fixtures are explicitly distinguished from real backend acceptance in [the acceptance record](docs/acceptance.md).
